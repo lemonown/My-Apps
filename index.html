@@ -29,7 +29,7 @@ button{cursor:pointer}.main{background:var(--go);color:#fff;border:0;width:100%;
 </section>
 <script>
 // অন্য এপসের লিংক url-এ বসান
-const APPS=[{i:'🛒',t:'কেনার তালিকা'},{i:'💰',t:'হিসাব',url:'https://script.google.com/macros/s/AKfycbzWKo1jpMCct7waFI8CQ7hnBIaXEbSq7AVuFcli999ECZjh2EnFpCv-xevOPnl6kfsI/exec'},{i:'💊',t:'ঔষধ তালিকা',url:''},{i:'🪪',t:'পাসপোর্ট ছবি',url:''},{i:'📚',t:'বইয়ের তালিকা',url:''},{i:'💾',t:'ড্রাইভ',url:''},{i:'📄',t:'পিডিএফ ওসিআর',url:''}];
+const APPS=[{i:'🛒',t:'কেনার তালিকা'},{i:'💰',t:'হিসাব',url:'https://script.google.com/macros/s/AKfycbzWKo1jpMCct7waFI8CQ7hnBIaXEbSq7AVuFcli999ECZjh2EnFpCv-xevOPnl6kfsI/exec'},{i:'💊',t:'ঔষধ তালিকা',url:'https://lemonown.github.io/personal-data-med/'},{i:'🪪',t:'পাসপোর্ট ছবি',url:''},{i:'📚',t:'বইয়ের তালিকা',url:'https://lemonown.github.io/myown-book-app/'},{i:'💾',t:'ড্রাইভ',url:''},{i:'📄',t:'পিডিএফ ওসিআর',url:''}];
 const $=id=>document.getElementById(id);
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{alert('ফোনে সেইভ হয়নি')}};
