@@ -1,0 +1,67 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>কেনার তালিকা</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet"><style>:root{color-scheme:light;--bg:#f3f6fb;--card:#fff;--ink:#172136;--mute:#66718a;--line:#dbe2ee;--go:#3651d4}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1420;--card:#1a2233;--ink:#e6ebf5;--mute:#96a1b8;--line:#2d3850;--go:#6b83f0}}
+*{box-sizing:border-box}body{margin:0 auto;max-width:620px;padding:12px;background:var(--bg);color:var(--ink);font:17px 'Hind Siliguri',sans-serif}
+header{background:linear-gradient(135deg,#3651d4,#7b3fb8);color:#fff;border-radius:18px;padding:18px;margin-bottom:12px}header h1{margin:0;font-size:23px}
+button,input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}button{cursor:pointer}
+.main{background:var(--go);color:#fff;border:0;width:100%;margin-top:8px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{padding:16px 4px;font-size:15px;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:16px;text-align:center}.tile b{display:block;font-size:32px}
+.bar{display:flex;gap:6px;margin:8px 0}.bar>*{flex:1;width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0;display:flex;gap:8px;align-items:center}.card span{flex:1}small{display:block;color:var(--mute)}
+#add input:first-child{width:100%}.card input[type=checkbox]{width:22px;height:22px}.card .price{width:92px}#total{font-size:22px;font-weight:600;text-align:right}[hidden]{display:none!important}</style></head><body>
+<header><h1 id="head">🛒 কেনার তালিকা</h1></header>
+<section id="home"><div class="grid" id="cats"></div><div class="bar"><button id="newcat">➕ নতুন মেনু</button><button id="pull">সিট থেকে আনুন</button></div></section>
+<section id="page" hidden>
+<div class="bar"><button id="back">⬅ মেনু</button><button id="new">নতুন তালিকা</button><button id="share">শেয়ার</button></div>
+<form id="add"><input id="n" placeholder="জিনিসের নাম" required><div class="bar"><input id="q" inputmode="decimal" placeholder="পরিমাণ"><select id="u"><option>টি</option><option>কেজি</option><option>গ্রাম</option><option>লিটার</option><option>প্যাকেট</option><option>রিম</option><option>ডজন</option></select><input id="r" inputmode="decimal" placeholder="দর ৳"></div><button class="main">তালিকায় যোগ করুন</button></form>
+<div id="items"></div><div id="total"></div>
+<button class="main" id="save">সিটে সেইভ</button>
+<div class="bar"><select id="from"></select><select id="ecat"></select></div>
+<button class="main" id="post">হিসাবে ব্যয় যোগ করুন</button>
+<h3>পূর্বের কেনাকাটা</h3><div id="hist"></div>
+</section>
+<script>
+const $=i=>document.getElementById(i);
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{alert('ফোনে সেইভ হয়নি')}};
+const BASE=[['বাজার/সপিং','🛍️'],['দোকানের মালামাল','🏪'],['কাঁচা বাজার/নাস্তা','🥬'],['প্রয়োজনীয় গ্যাজেট','🎧'],['খাবার আইটেম','🍛'],['রেসিপির বাজার','🍲'],['অনলাইন ক্রয়','📦']];
+let lists=get('lists',[]),cur,cat;
+const num=s=>parseFloat(String(s).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)))||0;
+const money=n=>'৳'+Math.round(n*100)/100;
+const sum=l=>l.items.reduce((s,x)=>s+(x.done?num(x.p):0),0);
+const mine=()=>lists.filter(l=>l.cat==cat&&l.items.length).sort((a,b)=>b.id.localeCompare(a.id));
+const fresh=()=>cur={id:'L'+Date.now(),cat,date:new Date().toLocaleDateString('en-CA'),items:[]};
+function keep(){lists=lists.filter(l=>l.id!=cur.id).concat(cur);put('lists',lists)}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function home(){$('page').hidden=true;$('home').hidden=false;$('head').textContent='🛒 কেনার তালিকা';
+ const names=[...new Set([...BASE.map(b=>b[0]),...get('cats',[]),...lists.map(l=>l.cat)])];
+ $('cats').replaceChildren(...names.map(n=>{const b=el('button','tile');b.append(el('b','',(BASE.find(x=>x[0]==n)||[0,'📝'])[1]),n);b.onclick=()=>{cat=n;const l=mine()[0];if(l&&!l.posted)cur=l;else fresh();open_()};return b}))}
+function open_(){$('home').hidden=true;$('page').hidden=false;$('head').textContent=cat;draw();meta()}
+function draw(){
+ $('items').replaceChildren(...cur.items.map((x,i)=>{const r=el('div','card'),c=el('input'),s=el('span','',x.n),p=el('input','price'),d=el('button','','✕');
+  const q=num(x.q);s.append(el('small','',x.q+(q&&num(x.p)?' × '+money(num(x.p)/q):'')));
+  c.type='checkbox';c.checked=x.done;c.setAttribute('aria-label','কেনা');p.value=x.p;p.inputMode='decimal';p.placeholder='মোট ৳';
+  c.onchange=()=>{x.done=c.checked;keep();totals()};
+  p.oninput=()=>{x.p=p.value?num(p.value):'';x.done=c.checked=num(x.p)>0;keep();totals()};
+  d.onclick=()=>{if(confirm('মুছবেন?')){cur.items.splice(i,1);keep();draw()}};
+  r.append(c,s,p,d);return r}));
+ totals()}
+function totals(){const est=cur.items.reduce((s,x)=>s+num(x.p),0);
+ $('total').textContent='আনুমানিক '+money(est)+' | কেনা '+money(sum(cur));
+ $('hist').replaceChildren(...mine().map(l=>{const b=el('button','card');b.style.width='100%';b.append(el('span','',l.date+' · '+l.items.length+'টি'),el('strong','',money(sum(l))));b.onclick=()=>{cur=l;draw();scrollTo(0,0)};return b}))}
+async function api(action,data){const c=get('cfg');if(!c){alert('মূল এপসের ⚙️ থেকে সিট সংযোগ দিন');throw 0}
+ try{const r=await(await fetch(c.url,{method:'POST',body:JSON.stringify({key:c.key,action,...data})})).json();if(!r.ok)throw r.error;return r}catch(e){alert('সিটে যায়নি: '+e);throw e}}
+function fill(){const m=get('meta',{accounts:[],categories:[]});for(const [id,a,t] of [['from',m.accounts,'কোন ফান্ড থেকে'],['ecat',m.categories,'খরচের খাত']]){const v=$(id).value;$(id).replaceChildren(new Option(t,''),...a.map(x=>new Option(x)));$(id).value=a.includes(v)?v:''}}
+async function meta(){fill();if(!get('cfg'))return;try{put('meta',await api('meta',{}));fill()}catch{}}
+$('add').onsubmit=e=>{e.preventDefault();const q=num($('q').value),r=num($('r').value),u=$('u').value;
+ cur.items.push({n:$('n').value,q:q?q+' '+u:'',p:r?Math.round((q||1)*r*100)/100:'',done:false});keep();draw();e.target.reset();$('u').value=u;$('n').focus()};
+$('back').onclick=home;$('new').onclick=()=>{fresh();draw()};
+$('newcat').onclick=()=>{const n=prompt('নতুন মেনুর নাম');if(n){put('cats',[...get('cats',[]),n]);home()}};
+$('save').onclick=async()=>{keep();await api('save',{list:cur});alert('সিটে সেইভ হয়েছে')};
+$('post').onclick=async()=>{if(!sum(cur))return alert('কেনা জিনিসের দাম লিখুন');if(!$('from').value||!$('ecat').value)return alert('ফান্ড ও খাত বেছে নিন');
+ await api('post',{list:cur,from:$('from').value,category:$('ecat').value,link:location.href.split('#')[0]+'#d='+cur.id});cur.posted=true;keep();alert('হিসাবে '+money(sum(cur))+' যোগ/আপডেট হয়েছে')};
+$('pull').onclick=async()=>{if(!confirm('সিটের তথ্যে ফোনের একই তালিকা বদলে যাবে। আনবেন?'))return;const r=await api('load',{});lists=lists.filter(l=>!r.lists.some(s=>s.id==l.id)).concat(r.lists);put('lists',lists);home()};
+$('share').onclick=()=>{const t=cat+' ('+cur.date+')\n'+cur.items.map((x,i)=>(i+1)+'. '+x.n+' '+x.q).join('\n');navigator.share?navigator.share({text:t}):window.open('https://wa.me/?text='+encodeURIComponent(t))};
+home();
+(async()=>{if(!location.hash.startsWith('#d='))return;const id=location.hash.slice(3);let l=lists.find(x=>x.id==id);if(!l)l=(await api('load',{})).lists.find(x=>x.id==id);if(!l)return alert('তালিকাটি পাওয়া যায়নি');cur=l;cat=l.cat;open_()})();
+</script></body></html>
