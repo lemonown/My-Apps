@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>মডেল কম্পিউটার</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3f1;--card:#fff;--ink:#13302b;--line:#c5d6d0;--go:#0b6b52;--red:#b8323b}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1c19;--card:#172824;--ink:#e3efeb;--line:#31473f;--go:#2f9c7b;--red:#e5737a}}
+body{margin:0 auto;max-width:620px;padding:12px;background:var(--bg);color:var(--ink);font:17px 'Hind Siliguri',sans-serif}
+button,input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px;min-width:0}
+button{cursor:pointer}.main{background:var(--go);color:#fff;border:0;width:100%;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.grid button{padding:18px 4px;font-size:15px}.grid b{display:block;font-size:34px}
+.bar,.row,.add{display:flex;gap:6px;align-items:center;margin:8px 0}.bar>*{flex:1}
+.add input:first-child,.row .n{flex:3}.add input,.row input{flex:1;width:100%}.row input[type=checkbox]{flex:0 0 22px;height:22px}
+.row{border-bottom:1px solid var(--line);border-left:3px solid var(--red);padding:0 0 8px 6px}
+#total{text-align:right;font-size:22px;font-weight:600}
+</style></head><body>
+<section id="home"><h2>মডেল কম্পিউটার এন্ড ষ্টেশনারী</h2><div class="grid" id="apps"></div>
+<p><button id="cfg">⚙️ গুগল সিট সংযোগ</button></p></section>
+
+<section id="list" hidden>
+<div class="bar"><button id="back">⬅ মূল পাতা</button><button id="new">নতুন তালিকা</button></div>
+<div class="bar"><select id="cat"><option>দোকানের মালামাল</option><option>বাজার/সপিং</option><option>কাঁচা বাজার/নাস্তা</option><option>অনলাইন ক্রয়</option></select><select id="old"></select></div>
+<form class="add" id="add"><input id="n" placeholder="জিনিসের নাম" required><input id="q" placeholder="পরিমাণ"><button>যোগ</button></form>
+<div id="items"></div><div id="total"></div>
+<button class="main" id="save">সেইভ করুন</button>
+<div class="bar"><select id="from" aria-label="কোন ফান্ড থেকে"></select><select id="ecat" aria-label="খরচের খাত"></select></div>
+<button class="main" id="post">হিসাবে ব্যয় যোগ করুন</button>
+<div class="bar"><button id="pull">সিট থেকে আনুন</button><button id="share">শেয়ার</button></div>
+</section>
+<script>
+// অন্য এপসের লিংক url-এ বসান
+const APPS=[{i:'🛒',t:'কেনার তালিকা'},{i:'💰',t:'হিসাব',url:'https://script.google.com/macros/s/AKfycbzWKo1jpMCct7waFI8CQ7hnBIaXEbSq7AVuFcli999ECZjh2EnFpCv-xevOPnl6kfsI/exec'},{i:'💊',t:'ঔষধ তালিকা',url:''},{i:'🪪',t:'পাসপোর্ট ছবি',url:''},{i:'📚',t:'বইয়ের তালিকা',url:''},{i:'💾',t:'ড্রাইভ',url:''},{i:'📄',t:'পিডিএফ ওসিআর',url:''}];
+const $=id=>document.getElementById(id);
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{alert('ফোনে সেইভ হয়নি')}};
+let lists=get('lists',[]),cur;
+const today=()=>new Date().toLocaleDateString('en-CA');
+function fresh(){cur={id:'L'+Date.now(),cat:$('cat').value,date:today(),items:[]}}
+function pick(){cur=lists.filter(l=>l.cat==$('cat').value).sort((a,b)=>b.id.localeCompare(a.id))[0];if(!cur)fresh();draw()}
+function keep(){if(!cur.items.length&&!lists.some(l=>l.id==cur.id))return;lists=lists.filter(l=>l.id!=cur.id).concat(cur);put('lists',lists)}
+const sum=()=>cur.items.reduce((s,x)=>s+(x.done?+x.p||0:0),0);
+function draw(){
+ $('cat').value=cur.cat;
+ const all=lists.filter(l=>l.cat==cur.cat&&l.id!=cur.id).concat(cur).sort((a,b)=>b.id.localeCompare(a.id));
+ $('old').replaceChildren(...all.map(l=>new Option(l.date+' ('+l.items.length+'টি)',l.id,false,l.id==cur.id)));
+ $('items').replaceChildren(...cur.items.map((x,i)=>{
+  const r=document.createElement('div');r.className='row';
+  r.innerHTML='<input type="checkbox" aria-label="কেনা"><input class="n"><input placeholder="পরিমাণ"><input type="number" min="0" inputmode="decimal" placeholder="মোট দাম"><button aria-label="মুছুন">✕</button>';
+  const [c,n,q,p,d]=r.children;c.checked=x.done;n.value=x.n;q.value=x.q;p.value=x.p;
+  c.onchange=()=>{x.done=c.checked;keep();total()};
+  n.oninput=()=>{x.n=n.value;keep()};q.oninput=()=>{x.q=q.value;keep()};
+  p.oninput=()=>{x.p=p.value;x.done=c.checked=p.value>0;keep();total()};
+  d.onclick=()=>{if(confirm('মুছবেন?')){cur.items.splice(i,1);keep();draw()}};
+  return r}));
+ total()}
+const total=()=>$('total').textContent='কেনা হয়েছে: ৳'+sum();
+async function api(action,data){
+ const c=get('cfg');if(!c){alert('আগে মূল পাতায় গুগল সিট সংযোগ দিন');throw 0}
+ try{const r=await(await fetch(c.url,{method:'POST',body:JSON.stringify({key:c.key,action,...data})})).json();
+  if(!r.ok)throw r.error;return r}catch(e){alert('সিটে যায়নি: '+e);throw e}}
+function fill(){const m=get('meta',{accounts:[],categories:[]});
+ for(const [id,a,t] of [['from',m.accounts,'কোন ফান্ড থেকে'],['ecat',m.categories,'খরচের খাত']]){const v=$(id).value;$(id).replaceChildren(new Option(t,''),...a.map(x=>new Option(x)));$(id).value=a.includes(v)?v:''}}
+async function meta(){fill();if(!get('cfg'))return;try{put('meta',await api('meta',{}));fill()}catch{}}
+$('apps').replaceChildren(...APPS.map((a,k)=>{const b=document.createElement('button');b.innerHTML='<b>'+a.i+'</b>'+a.t;
+ b.onclick=()=>{if(!k){$('home').hidden=true;$('list').hidden=false;pick();meta()}else if(a.url)location.href=a.url;else alert('এই এপসের লিংক এখনো বসানো হয়নি')};return b}));
+$('cfg').onclick=()=>{const c=get('cfg',{}),url=prompt('Apps Script-এর /exec লিংক',c.url||'');if(!url)return;const key=prompt('গোপন চাবি',c.key||'');if(key)put('cfg',{url,key})};
+$('back').onclick=()=>{$('list').hidden=true;$('home').hidden=false};
+$('cat').onchange=pick;
+$('new').onclick=()=>{fresh();draw()};
+$('old').onchange=e=>{cur=lists.find(l=>l.id==e.target.value)||cur;draw()};
+$('add').onsubmit=e=>{e.preventDefault();cur.items.push({n:$('n').value,q:$('q').value,p:'',done:false});keep();draw();e.target.reset();$('n').focus()};
+$('save').onclick=async()=>{keep();await api('save',{list:cur});alert('সিটে সেইভ হয়েছে')};
+$('post').onclick=async()=>{if(!sum())return alert('আগে দাম লিখুন');if(!$('from').value||!$('ecat').value)return alert('ফান্ড ও খরচের খাত বেছে নিন');keep();await api('post',{list:cur,from:$('from').value,category:$('ecat').value,link:location.href.split('#')[0]+'#d='+cur.id});alert('হিসাবে ৳'+sum()+' যোগ/আপডেট হয়েছে')};
+$('pull').onclick=async()=>{if(!confirm('সিটের তথ্য দিয়ে ফোনের একই তালিকা বদলে যাবে। আনবেন?'))return;const r=await api('load',{});lists=lists.filter(l=>!r.lists.some(s=>s.id==l.id)).concat(r.lists);put('lists',lists);pick()};
+$('share').onclick=()=>{const t=cur.cat+' ('+cur.date+')\n'+cur.items.map((x,i)=>(i+1)+'. '+x.n+' '+x.q).join('\n');navigator.share?navigator.share({text:t}):open('https://wa.me/?text='+encodeURIComponent(t))};
+// হিসাবের লিংক থেকে বিস্তারিত খোলা
+(async()=>{const id=location.hash.slice(3);if(!location.hash.startsWith('#d='))return;
+ let l=lists.find(x=>x.id==id);if(!l)l=(await api('load',{})).lists.find(x=>x.id==id);
+ if(!l)return alert('তালিকাটি পাওয়া যায়নি');
+ cur=l;$('home').hidden=true;$('list').hidden=false;draw();meta()})();
+</script></body></html>
