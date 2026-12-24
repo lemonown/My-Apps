@@ -18,21 +18,27 @@ if(location.hash.startsWith('#d='))location.replace('list.html'+location.hash);
 const $=i=>document.getElementById(i);
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let apps=get('apps',[{i:'🛒',t:'কেনার তালিকা',url:'list.html'},{i:'💰',t:'হিসাব',url:'https://script.google.com/macros/s/AKfycbzWKo1jpMCct7waFI8CQ7hnBIaXEbSq7AVuFcli999ECZjh2EnFpCv-xevOPnl6kfsI/exec'},{i:'💊',t:'ঔষধ তালিকা',url:'https://lemonown.github.io/personal-data-med/'},{i:'📚',t:'বইয়ের তালিকা',url:'https://lemonown.github.io/myown-book-app/'}]),name=get('name',''),editing=false;
-async function api(action,data){const c=get('cfg');if(!c)return null;
+let apps=get('apps',[{i:'🛒',t:'কেনার তালিকা',url:'list.html'},{i:'💰',t:'হিসাব',url:'https://script.google.com/macros/s/AKfycbzWKo1jpMCct7waFI8CQ7hnBIaXEbSq7AVuFcli999ECZjh2EnFpCv-xevOPnl6kfsI/exec'},{i:'💊',t:'ঔষধ তালিকা',url:'https://lemonown.github.io/personal-data-med/'},{i:'📚',t:'বইয়ের তালিকা',url:'https://lemonown.github.io/myown-book-app/'}]),name=get('name','')||'Ariful Haque Lemon',editing=false;
+async function api(action,data){const c={url:'https://script.google.com/macros/s/AKfycbxSPFa4-i9CTxB7z2EzsJWlmflNkjkXPWCA6nh1QQs6Wgv8vkMmTn3ZCGsXPD84Nw1ipw/exec',key:get('cfg',{}).key};if(!c.key)return null;
  const r=await(await fetch(c.url,{method:'POST',body:JSON.stringify({key:c.key,action,...data})})).json();if(!r.ok)throw r.error;return r}
 function draw(){$('title').textContent=name||'আমার এপস';
- $('apps').replaceChildren(...apps.map((a,k)=>{const w=document.createElement('div'),l=document.createElement('a'),b=document.createElement('b');w.className='wrap';l.className='tile';b.textContent=a.i;l.append(b,a.t);l.href=/^(https?:\/\/|list\.html)/.test(a.url)?a.url:'#';w.append(l);
+ $('apps').replaceChildren(...apps.map((a,k)=>{const w=document.createElement('div'),l=document.createElement('a'),b=document.createElement('b'),m=/^(https?:|data:)/.test(a.i);w.className='wrap';l.className='tile';if(m){const g=new Image();g.width=g.height=40;g.alt='';g.onerror=()=>b.textContent=emoji(a.t);g.src=a.i;b.append(g)}else b.textContent=a.i;l.append(b,a.t);l.href=/^(https?:\/\/|list\.html)/.test(a.url)?a.url:'#';w.append(l);
   if(editing){const d=document.createElement('div');for(const [s,f] of [['◀',()=>{if(k)apps.splice(k-1,0,...apps.splice(k,1))}],['✏️',()=>ask(a)],['✕',()=>{if(confirm(a.t+' সরাবেন?'))apps.splice(k,1)}]]){const x=document.createElement('button');x.textContent=s;x.onclick=()=>{if(f()!==false)change()};d.append(x)}w.append(d)}
   return w}))}
+function emoji(t){return [['হিসাব','💰'],['ঔষধ','💊'],['বই','📚'],['তালিকা','🛒'],['ছবি','🖼️'],['ড্রাইভ','💾'],['পিডিএফ','📄'],['দোকান','🏪']].find(x=>t.includes(x[0]))?.[1]||'📱'}
+// একই GitHub ঠিকানার এপস থেকে নিজস্ব আইকন, অন্য ওয়েবসাইট হলে তার favicon
+async function findIcon(url){try{const u=new URL(url,location.href);
+ if(u.origin===location.origin){const h=await(await fetch(u)).text(),d=new DOMParser().parseFromString(h,'text/html'),l=d.querySelector('link[rel="apple-touch-icon"]')||d.querySelector('link[rel~="icon"]');return l?new URL(l.getAttribute('href'),u).href:''}
+ if(/(google\.com|github\.io)$/.test(u.hostname))return '';
+ return 'https://www.google.com/s2/favicons?sz=64&domain='+u.hostname}catch{return ''}}
 function ask(a){const t=prompt('এপসের নাম',a.t||'');if(!t)return false;const url=prompt('এপসের লিংক (https://...)',a.url||'');if(!url)return false;
  if(!/^(https?:\/\/|list\.html)/.test(url)){alert('লিংক https:// দিয়ে শুরু হতে হবে');return false}
- Object.assign(a,{t,url,i:prompt('আইকন (ইমোজি)',a.i||'📱')||'📱'})}
+ const re=url!==a.url;Object.assign(a,{t,url});if(re||!a.i){a.i=emoji(t);findIcon(url).then(i=>{if(i&&a.url===url){a.i=i;change()}})}}
 async function change(){put('apps',apps);put('name',name);put('dirty',1);draw();try{if(await api('setApps',{apps,name}))put('dirty',0)}catch(e){alert('সিটে সেইভ হয়নি: '+e)}}
-async function sync(){try{if(get('dirty',0))return change();const r=await api('getApps',{});if(!r)return;if(!r.apps.length)return change();apps=r.apps;name=r.name;put('apps',apps);put('name',name);draw()}catch(e){alert('সিট থেকে আনা যায়নি: '+e)}}
+async function sync(){try{if(get('dirty',0))return change();const r=await api('getApps',{});if(!r)return;if(!r.apps.length)return change();apps=r.apps;name=r.name||name;put('apps',apps);put('name',name);draw()}catch(e){console.warn(e)}}
 $('add').onclick=()=>{const a={};if(ask(a)!==false){apps.push(a);change()}};
 $('edit').onclick=()=>{editing=!editing;draw()};
 $('name').onclick=()=>{const n=prompt('হেডিংয়ে যে নাম থাকবে',name);if(n!==null){name=n;change()}};
-$('cfg').onclick=()=>{const c=get('cfg',{}),url=prompt('Apps Script-এর /exec লিংক',c.url||'');if(!url)return;const key=prompt('গোপন চাবি',c.key||'');if(key){put('cfg',{url,key});sync()}};
-draw();if(!name){const n=prompt('হেডিংয়ে আপনার নাম লিখুন');if(n){name=n;put('name',n);draw()}}sync();
+$('cfg').onclick=()=>{const key=prompt('গোপন চাবি',get('cfg',{}).key||'');if(key){put('cfg',{key});sync()}};
+draw();sync().finally(()=>apps.forEach(a=>{if(a.url!=='list.html'&&!/^(https?:|data:)/.test(a.i))findIcon(a.url).then(i=>{if(i){a.i=i;draw()}})}));
 </script></body></html>

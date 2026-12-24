@@ -49,10 +49,10 @@ function draw(){
 function totals(){const est=cur.items.reduce((s,x)=>s+num(x.p),0);
  $('total').textContent='আনুমানিক '+money(est)+' | কেনা '+money(sum(cur));
  $('hist').replaceChildren(...mine().map(l=>{const b=el('button','card');b.style.width='100%';b.append(el('span','',l.date+' · '+l.items.length+'টি'),el('strong','',money(sum(l))));b.onclick=()=>{cur=l;draw();scrollTo(0,0)};return b}))}
-async function api(action,data){const c=get('cfg');if(!c){alert('মূল এপসের ⚙️ থেকে সিট সংযোগ দিন');throw 0}
+async function api(action,data){const c={url:'https://script.google.com/macros/s/AKfycbxSPFa4-i9CTxB7z2EzsJWlmflNkjkXPWCA6nh1QQs6Wgv8vkMmTn3ZCGsXPD84Nw1ipw/exec',key:get('cfg',{}).key};if(!c.key){alert('মূল এপসের ⚙️ থেকে সিট সংযোগ দিন');throw 0}
  try{const r=await(await fetch(c.url,{method:'POST',body:JSON.stringify({key:c.key,action,...data})})).json();if(!r.ok)throw r.error;return r}catch(e){alert('সিটে যায়নি: '+e);throw e}}
 function fill(){const m=get('meta',{accounts:[],categories:[]});for(const [id,a,t] of [['from',m.accounts,'কোন ফান্ড থেকে'],['ecat',m.categories,'খরচের খাত']]){const v=$(id).value;$(id).replaceChildren(new Option(t,''),...a.map(x=>new Option(x)));$(id).value=a.includes(v)?v:''}}
-async function meta(){fill();if(!get('cfg'))return;try{put('meta',await api('meta',{}));fill()}catch{}}
+async function meta(){fill();if(!get('cfg',{}).key)return;try{put('meta',await api('meta',{}));fill()}catch{}}
 $('add').onsubmit=e=>{e.preventDefault();const q=num($('q').value),r=num($('r').value),u=$('u').value;
  cur.items.push({n:$('n').value,q:q?q+' '+u:'',p:r?Math.round((q||1)*r*100)/100:'',done:false});keep();draw();e.target.reset();$('u').value=u;$('n').focus()};
 $('back').onclick=home;$('new').onclick=()=>{fresh();draw()};
