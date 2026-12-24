@@ -1,0 +1,1 @@
+{"id": "./baki.html", "name": "বাকি খাতা", "short_name": "বাকি খাতা", "start_url": "./baki.html", "scope": "./baki.html", "display": "standalone", "background_color": "#ffffff", "theme_color": "#3651d4", "icons": [{"src": "baki-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "baki-512.png", "sizes": "512x512", "type": "image/png"}]}

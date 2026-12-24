@@ -1,0 +1,62 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>বাকি খাতা</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet"><style>:root{color-scheme:light;--bg:#f3f6fb;--card:#fff;--ink:#172136;--mute:#66718a;--line:#dbe2ee;--go:#3651d4}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1420;--card:#1a2233;--ink:#e6ebf5;--mute:#96a1b8;--line:#2d3850;--go:#6b83f0}}
+*{box-sizing:border-box}body{margin:0 auto;max-width:620px;padding:12px;background:var(--bg);color:var(--ink);font:17px 'Hind Siliguri',sans-serif}
+header{background:linear-gradient(135deg,#3651d4,#7b3fb8);color:#fff;border-radius:18px;padding:18px;margin-bottom:12px}header h1{margin:0;font-size:23px}
+button,input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}button{cursor:pointer}
+.main{background:var(--go);color:#fff;border:0;width:100%;margin-top:8px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{padding:16px 4px;font-size:15px;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:16px;text-align:center}.tile b{display:block;font-size:32px}
+.bar{display:flex;gap:6px;margin:8px 0}.bar>*{flex:1;width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0;display:flex;gap:8px;align-items:center}.card span{flex:1}small{display:block;color:var(--mute)}
+#add input:first-child{width:100%}.card input[type=checkbox]{width:22px;height:22px}.card .price{width:92px}#total{font-size:22px;font-weight:600;text-align:right}[hidden]{display:none!important}</style><link rel="manifest" href="baki.webmanifest"><link rel="icon" href="baki-192.png"><link rel="apple-touch-icon" href="baki-192.png"></head><body>
+<header><h1>📒 বাকি খাতা</h1><div id="total"></div></header>
+<button class="main" id="install" style="margin:0 0 10px">📲 ইনস্টল করুন</button>
+<div class="bar"><input id="name" list="names" placeholder="গ্রাহকের নাম"><datalist id="names"></datalist><input id="phone" inputmode="tel" placeholder="মোবাইল"></div>
+<div class="bar"><input id="amt" inputmode="decimal" placeholder="টাকা"><input id="note" placeholder="বিবরণ"></div>
+<div class="bar"><button id="give" class="main">বাকি দিলাম</button><button id="take" class="main" style="background:#0b7a5a">জমা পেলাম</button></div>
+<label><input type="checkbox" id="inc"> জমার টাকা হিসাবের আয়েও যোগ হবে</label>
+<div class="bar"><input id="find" placeholder="🔍 নাম খুঁজুন"><button id="sync">🔄 সিট</button></div>
+<div id="people"></div>
+<script>
+const $=i=>document.getElementById(i);
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{alert('ফোনে সেইভ হয়নি')}};
+let rows=get('due',[]),queue=get('dueQ',[]),open_='',busy=false;
+const num=s=>parseFloat(String(s).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/,/g,''))||0;
+const bal=a=>a.reduce((s,x)=>s+(x.type=='বাকি'?x.amt:-x.amt),0);
+const money=n=>'৳'+Math.round(n*100)/100;
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function draw(){const m=new Map();for(const x of rows){if(!m.has(x.name))m.set(x.name,[]);m.get(x.name).push(x)}
+ $('total').textContent='মোট পাওনা '+money([...m.values()].reduce((s,a)=>s+Math.max(0,bal(a)),0))+(queue.length?' · সিটে বাকি '+queue.length+'টি':'');
+ $('names').replaceChildren(...[...m.keys()].map(n=>new Option(n)));
+ $('people').replaceChildren(...[...m].filter(([n])=>n.includes($('find').value)).sort((a,b)=>bal(b[1])-bal(a[1])).map(([n,a])=>{
+  const box=el('div'),top=el('button','card'),b=bal(a),phone=[...a].reverse().find(x=>x.phone)?.phone||'';top.style.width='100%';
+  top.append(el('span','',n),el('strong','',(b<0?'অগ্রিম ':'')+money(Math.abs(b))));box.append(top);
+  top.onclick=()=>{open_=open_==n?'':n;if(open_){$('name').value=n;$('phone').value=phone}draw()};
+  if(open_!=n)return box;
+  if(phone&&b>0){const w=el('button','main','WhatsApp-এ তাগাদা');w.onclick=()=>window.open('https://wa.me/88'+phone.replace(/\D/g,'').replace(/^88/,'')+'?text='+encodeURIComponent('প্রিয় '+n+', মডেল কম্পিউটার এন্ড ষ্টেশনারীতে আপনার বাকি '+money(b)+'। সুবিধামতো পরিশোধ করার অনুরোধ রইল। ধন্যবাদ।'));box.append(w)}
+  for(const x of [...a].reverse()){const r=el('div','card'),s=el('span','',x.type+' '+money(x.amt)),d=el('button','','✕');s.append(el('small','',x.date+' '+x.note));
+   d.onclick=()=>{if(confirm('মুছবেন?')){rows=rows.filter(y=>y.id!=x.id);change({del:x.id})}};r.append(s,d);box.append(r)}
+  return box}))}
+function change(op){queue.push(op);put('due',rows);put('dueQ',queue);draw();sync()}
+async function sync(manual){const key=get('cfg',{}).key;if(!key){if(manual)alert('মূল এপসের ⚙️ সিট-এ গোপন চাবি দিন');return}
+ if(busy)return;busy=true;const n=queue.length;
+ try{const r=await(await fetch('https://script.google.com/macros/s/AKfycbxSPFa4-i9CTxB7z2EzsJWlmflNkjkXPWCA6nh1QQs6Wgv8vkMmTn3ZCGsXPD84Nw1ipw/exec',{method:'POST',body:JSON.stringify({key,action:'due',add:queue.slice(0,n).filter(o=>o.add).map(o=>o.add),del:queue.slice(0,n).filter(o=>o.del).map(o=>o.del)})})).json();
+  if(!r.ok)throw r.error;if(!r.rows)throw 'নতুন Code.gs বসানো হয়নি';
+  queue=queue.slice(n);rows=r.rows;for(const o of queue){if(o.add)rows.push(o.add);else rows=rows.filter(y=>y.id!=o.del)}
+  put('due',rows);put('dueQ',queue);draw();if(manual)alert('সিটের সাথে মিলেছে')}
+ catch(e){if(manual)alert('সিটে যায়নি: '+e)}finally{busy=false}}
+function entry(type){const name=$('name').value.trim(),amt=num($('amt').value);if(!name||!(amt>0))return alert('নাম ও টাকা লিখুন');
+ const x={id:'D'+Date.now(),date:new Date().toLocaleDateString('en-CA'),name,phone:$('phone').value.trim(),type,amt,note:$('note').value,inc:type=='জমা'&&$('inc').checked};
+ rows.push(x);open_=name;$('amt').value=$('note').value='';$('inc').checked=false;change({add:x})}
+$('give').onclick=()=>entry('বাকি');$('take').onclick=()=>entry('জমা');$('find').oninput=draw;$('sync').onclick=()=>sync(true);
+draw();sync();
+</script>
+<script>
+(()=>{const b=document.getElementById('install');let ev;
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)b.hidden=true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e});
+addEventListener('appinstalled',()=>b.hidden=true);
+b.onclick=()=>{if(ev){ev.prompt();ev=null}else alert('ব্রাউজারের মেনু (⋮ বা শেয়ার) থেকে "Add to Home screen" বা "Install app" চাপুন')};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')})();
+</script></body></html>
