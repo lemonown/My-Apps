@@ -8,8 +8,9 @@ button,input,select{font:inherit;color:inherit;background:var(--card);border:1px
 .tile{padding:16px 4px;font-size:15px;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:16px;text-align:center}.tile b{display:block;font-size:32px}
 .bar{display:flex;gap:6px;margin:8px 0}.bar>*{flex:1;width:100%}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0;display:flex;gap:8px;align-items:center}.card span{flex:1}small{display:block;color:var(--mute)}
-#add input:first-child{width:100%}.card input[type=checkbox]{width:22px;height:22px}.card .price{width:92px}#total{font-size:22px;font-weight:600;text-align:right}[hidden]{display:none!important}</style></head><body>
+#add input:first-child{width:100%}.card input[type=checkbox]{width:22px;height:22px}.card .price{width:92px}#total{font-size:22px;font-weight:600;text-align:right}[hidden]{display:none!important}</style><link rel="manifest" href="list.webmanifest"><link rel="icon" href="list-192.png"><link rel="apple-touch-icon" href="list-192.png"></head><body>
 <header><h1 id="head">🛒 কেনার তালিকা</h1></header>
+<button class="main" id="install" style="margin:0 0 10px">📲 ইনস্টল করুন</button>
 <section id="home"><div class="grid" id="cats"></div><div class="bar"><button id="newcat">➕ নতুন মেনু</button><button id="pull">সিট থেকে আনুন</button></div></section>
 <section id="page" hidden>
 <div class="bar"><button id="back">⬅ মেনু</button><button id="new">নতুন তালিকা</button><button id="share">শেয়ার</button></div>
@@ -64,4 +65,11 @@ $('pull').onclick=async()=>{if(!confirm('সিটের তথ্যে ফো�
 $('share').onclick=()=>{const t=cat+' ('+cur.date+')\n'+cur.items.map((x,i)=>(i+1)+'. '+x.n+' '+x.q).join('\n');navigator.share?navigator.share({text:t}):window.open('https://wa.me/?text='+encodeURIComponent(t))};
 home();
 (async()=>{if(!location.hash.startsWith('#d='))return;const id=location.hash.slice(3);let l=lists.find(x=>x.id==id);if(!l)l=(await api('load',{})).lists.find(x=>x.id==id);if(!l)return alert('তালিকাটি পাওয়া যায়নি');cur=l;cat=l.cat;open_()})();
+</script><script>
+(()=>{const b=document.getElementById('install');let ev;
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)b.hidden=true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e});
+addEventListener('appinstalled',()=>b.hidden=true);
+b.onclick=()=>{if(ev){ev.prompt();ev=null}else alert('ব্রাউজারের মেনু (⋮ বা শেয়ার) থেকে "Add to Home screen" বা "Install app" চাপুন')};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')})();
 </script></body></html>

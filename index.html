@@ -8,8 +8,9 @@ button,input,select{font:inherit;color:inherit;background:var(--card);border:1px
 .tile{padding:16px 4px;font-size:15px;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:16px;text-align:center}.tile b{display:block;font-size:32px}
 .bar{display:flex;gap:6px;margin:8px 0}.bar>*{flex:1;width:100%}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0;display:flex;gap:8px;align-items:center}.card span{flex:1}small{display:block;color:var(--mute)}
-.wrap{display:flex;flex-direction:column;gap:4px}.wrap>a{flex:1}.wrap div{display:flex;gap:4px;justify-content:center}.wrap div button{padding:2px 10px}</style></head><body>
+.wrap{display:flex;flex-direction:column;gap:4px}.wrap>a{flex:1}.wrap div{display:flex;gap:4px;justify-content:center}.wrap div button{padding:2px 10px}</style><link rel="manifest" href="hub.webmanifest"><link rel="icon" href="hub-192.png"><link rel="apple-touch-icon" href="hub-192.png"></head><body>
 <header><h1 id="title"></h1>আমার সব এপস এক জায়গায়</header>
+<button class="main" id="install" style="margin:0 0 10px">📲 ইনস্টল করুন</button>
 <div class="grid" id="apps"></div>
 <button class="main" id="add">➕ নতুন এপস যোগ করুন</button>
 <div class="bar"><button id="edit">✏️ সাজান</button><button id="name">নাম বদলান</button><button id="cfg">⚙️ সিট</button></div>
@@ -41,4 +42,11 @@ $('edit').onclick=()=>{editing=!editing;draw()};
 $('name').onclick=()=>{const n=prompt('হেডিংয়ে যে নাম থাকবে',name);if(n!==null){name=n;change()}};
 $('cfg').onclick=()=>{const key=prompt('গোপন চাবি',get('cfg',{}).key||'');if(key){put('cfg',{key});sync()}};
 draw();sync().finally(()=>apps.forEach(a=>{if(a.url!=='list.html'&&!/^(https?:|data:)/.test(a.i))findIcon(a.url).then(i=>{if(i){a.i=i;draw()}})}));
+</script><script>
+(()=>{const b=document.getElementById('install');let ev;
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)b.hidden=true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e});
+addEventListener('appinstalled',()=>b.hidden=true);
+b.onclick=()=>{if(ev){ev.prompt();ev=null}else alert('ব্রাউজারের মেনু (⋮ বা শেয়ার) থেকে "Add to Home screen" বা "Install app" চাপুন')};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')})();
 </script></body></html>
