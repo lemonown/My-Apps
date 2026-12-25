@@ -20,7 +20,7 @@ a.card{color:inherit;text-decoration:none}.card img{width:84px;height:60px;objec
 const $=i=>document.getElementById(i);
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const API='';
+const API='https://script.google.com/macros/s/AKfycbxtsHXKsbXBGUSOcRRGcatwVFS9pD-01JX5OndLS3negahASub8X3ccimdTkvOTgO80EA/exec';
 const C={top:'প্রধান খবর',bd:'বাংলাদেশ',sport:'খেলাধুলা',weather:'আবহাওয়া',world:'আন্তর্জাতিক',money:'অর্থনীতি',tech:'প্রযুক্তি',fun:'বিনোদন'};
 let cat='top',pics=get('newsPics',false);
 function draw(){const n=get('news_'+cat);$('pic').textContent=pics?'ছবি বন্ধ করুন':'ছবি দেখুন';
