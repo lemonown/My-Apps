@@ -34,7 +34,7 @@ function ask(u){return new Promise((ok,no)=>{const s=document.createElement('scr
  window[cb]=d=>{end();ok(d)};s.onerror=fail;s.src=u+'&callback='+cb;document.body.append(s)})}
 async function load(force){draw();const c=cat,n=get('news_'+c);if(!force&&n&&Date.now()-n.at<9e5)return;
  let url=API||get('newsApi','');if(!url){url=prompt('খবরের Apps Script-এর /exec লিংক');if(!url)return;put('newsApi',url)}
- try{const r=await ask(url+'?c='+c);if(!r.items.length)throw 'খবর পাওয়া যায়নি';put('news_'+c,{at:Date.now(),items:r.items});if(c==cat)draw()}catch(e){$('when').textContent='নতুন খবর আনা যায়নি: '+e}}
+ try{const r=await ask(url+'?cat='+c);if(!r.items.length)throw 'খবর পাওয়া যায়নি';put('news_'+c,{at:Date.now(),items:r.items});if(c==cat)draw()}catch(e){$('when').textContent='নতুন খবর আনা যায়নি: '+e}}
 $('tabs').replaceChildren(...Object.entries(C).map(([k,v])=>{const b=document.createElement('button');b.textContent=v;b.dataset.c=k;b.onclick=()=>{cat=k;load()};return b}));
 $('re').onclick=()=>load(true);$('pic').onclick=()=>{pics=!pics;put('newsPics',pics);draw()};
 load();
