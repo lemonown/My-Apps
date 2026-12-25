@@ -32,7 +32,7 @@ const make=(y,m,d)=>{const x=new Date(Date.UTC(2000,m,d));x.setUTCFullYear(y,m,d
 const dim=(y,m)=>make(y,m+1,0).getUTCDate();
 function parse(s){const t=en(s).trim();const p=t.match(/^(\d{2})(\d{2})(\d{4})$/)||t.match(/^(\d{1,2})[\/. -](\d{1,2})[\/. -](\d{4})$/);if(!p)return null;const [d,m,y]=p.slice(1).map(Number);return m>=1&&m<=12&&d>=1&&d<=dim(y,m-1)?make(y,m-1,d):null}
 const fmt=x=>bn(x.getUTCDate())+' '+M[x.getUTCMonth()]+' '+bn(x.getUTCFullYear());
-const short=x=>x.getUTCDate()+'/'+(x.getUTCMonth()+1)+'/'+x.getUTCFullYear();
+const short=x=>String(x.getUTCDate()).padStart(2,'0')+'/'+String(x.getUTCMonth()+1).padStart(2,'0')+'/'+x.getUTCFullYear();
 const days=(a,b)=>Math.round((b-a)/864e5);
 const addM=(a,n)=>{const t=a.getUTCMonth()+n,y=a.getUTCFullYear()+Math.floor(t/12),m=(t%12+12)%12;return make(y,m,Math.min(a.getUTCDate(),dim(y,m)))};
 function span(a,b){let m=(b.getUTCFullYear()-a.getUTCFullYear())*12+b.getUTCMonth()-a.getUTCMonth();if(addM(a,m)>b)m--;return bn(Math.floor(m/12))+' বছর '+bn(m%12)+' মাস '+bn(days(addM(a,m),b))+' দিন'}
@@ -53,7 +53,8 @@ $('ok').onclick=()=>{const y=1900+at(2),m=at(1);target.value=short(make(y,m,Math
 $('no').onclick=()=>$('pick').hidden=true;
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>show(+b.dataset.t));
 ['a','b','n','dir'].forEach(i=>$(i).oninput=calc);
-$('b').value=short(today);show(0);
+$('b').value=short(today);['a','b'].forEach(i=>$(i).oninput=e=>{const d=en(e.target.value).replace(/\D/g,'').slice(0,8);e.target.value=[d.slice(0,2),d.slice(2,4),d.slice(4)].filter(Boolean).join('/');calc()});
+show(0);
 </script>
 <script>
 (()=>{const b=document.getElementById('install');let ev;
