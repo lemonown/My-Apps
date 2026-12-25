@@ -1,0 +1,65 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>বয়স ও তারিখ</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet"><style>:root{color-scheme:light;--bg:#f3f6fb;--card:#fff;--ink:#172136;--mute:#66718a;--line:#dbe2ee;--go:#3651d4}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1420;--card:#1a2233;--ink:#e6ebf5;--mute:#96a1b8;--line:#2d3850;--go:#6b83f0}}
+*{box-sizing:border-box}body{margin:0 auto;max-width:620px;padding:12px;background:var(--bg);color:var(--ink);font:17px 'Hind Siliguri',sans-serif}
+header{background:linear-gradient(135deg,#3651d4,#7b3fb8);color:#fff;border-radius:18px;padding:18px;margin-bottom:12px}header h1{margin:0;font-size:23px}
+button,input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}button{cursor:pointer}
+.main{background:var(--go);color:#fff;border:0;width:100%;margin-top:8px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{padding:16px 4px;font-size:15px;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:16px;text-align:center}.tile b{display:block;font-size:32px}
+.bar{display:flex;gap:6px;margin:8px 0}.bar>*{flex:1;width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0;display:flex;gap:8px;align-items:center}.card span{flex:1}small{display:block;color:var(--mute)}
+#add input:first-child{width:100%}.card input[type=checkbox]{width:22px;height:22px}.card .price{width:92px}#total{font-size:22px;font-weight:600;text-align:right}[hidden]{display:none!important}</style><style>
+.out{display:block;text-align:center;font-size:22px;font-weight:600}[hidden]{display:none!important}
+#pick{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-end;justify-content:center;z-index:5}
+#pick>div{background:var(--card);width:100%;max-width:620px;padding:12px;border-radius:20px 20px 0 0}
+.wheels{display:flex;position:relative}.wheels:before{content:'';position:absolute;left:0;right:0;top:80px;height:40px;background:#3651d433;border-radius:8px;pointer-events:none}
+.col{flex:1;height:200px;overflow-y:scroll;scroll-snap-type:y mandatory;padding:80px 0;scrollbar-width:none;text-align:center}.col div{height:40px;line-height:40px;scroll-snap-align:center}
+</style><link rel="manifest" href="age.webmanifest"><link rel="icon" href="age-192.png"><link rel="apple-touch-icon" href="age-192.png"></head><body>
+<header><h1>🎂 বয়স ও তারিখ</h1></header>
+<button class="main" id="install" style="margin:0 0 10px">📲 ইনস্টল করুন</button>
+<div class="bar"><button data-t="0">বয়স</button><button data-t="1">দুই তারিখ</button><button data-t="2">দিন যোগ/বিয়োগ</button></div>
+<div id="fa"><small id="la"></small><div class="bar"><input id="a" placeholder="দিন/মাস/বছর" inputmode="numeric"><button data-p="a" style="flex:0 0 60px">📅</button></div></div>
+<div id="fb"><small id="lb"></small><div class="bar"><input id="b" placeholder="দিন/মাস/বছর" inputmode="numeric"><button data-p="b" style="flex:0 0 60px">📅</button></div></div>
+<div id="fn" class="bar"><input id="n" inputmode="numeric" placeholder="কত দিন" value="30"><select id="dir"><option value="1">দিন পরে</option><option value="-1">দিন আগে</option></select></div>
+<div class="card"><span class="out" id="out"></span></div>
+<div id="pick" hidden><div><div class="wheels"><div class="col"></div><div class="col"></div><div class="col"></div></div><div class="bar"><button id="no">বাতিল</button><button id="ok" class="main" style="margin:0">ঠিক আছে</button></div></div></div>
+<script>
+const $=i=>document.getElementById(i);
+const M=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'],W=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const en=s=>String(s).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
+const make=(y,m,d)=>{const x=new Date(Date.UTC(2000,m,d));x.setUTCFullYear(y,m,d);return x};
+const dim=(y,m)=>make(y,m+1,0).getUTCDate();
+function parse(s){const t=en(s).trim();const p=t.match(/^(\d{2})(\d{2})(\d{4})$/)||t.match(/^(\d{1,2})[\/. -](\d{1,2})[\/. -](\d{4})$/);if(!p)return null;const [d,m,y]=p.slice(1).map(Number);return m>=1&&m<=12&&d>=1&&d<=dim(y,m-1)?make(y,m-1,d):null}
+const fmt=x=>bn(x.getUTCDate())+' '+M[x.getUTCMonth()]+' '+bn(x.getUTCFullYear());
+const short=x=>x.getUTCDate()+'/'+(x.getUTCMonth()+1)+'/'+x.getUTCFullYear();
+const days=(a,b)=>Math.round((b-a)/864e5);
+const addM=(a,n)=>{const t=a.getUTCMonth()+n,y=a.getUTCFullYear()+Math.floor(t/12),m=(t%12+12)%12;return make(y,m,Math.min(a.getUTCDate(),dim(y,m)))};
+function span(a,b){let m=(b.getUTCFullYear()-a.getUTCFullYear())*12+b.getUTCMonth()-a.getUTCMonth();if(addM(a,m)>b)m--;return bn(Math.floor(m/12))+' বছর '+bn(m%12)+' মাস '+bn(days(addM(a,m),b))+' দিন'}
+let tab=0;const now=new Date(),today=make(now.getFullYear(),now.getMonth(),now.getDate());
+function show(t){tab=t;$('fb').hidden=t==2;$('fn').hidden=t!=2;$('la').textContent=['জন্ম তারিখ','শুরুর তারিখ','যে তারিখ থেকে'][t];$('lb').textContent=t?'শেষের তারিখ':'যে তারিখে বয়স চান';
+ document.querySelectorAll('[data-t]').forEach(b=>b.className=b.dataset.t==t?'main':'');calc()}
+function calc(){const a=parse($('a').value),b=parse($('b').value),o=$('out');o.textContent='সঠিক তারিখ দিন';if(!a)return;
+ if(tab==2){const n=en($('n').value).trim();if(!/^\d{1,6}$/.test(n))return o.textContent='দিনের সংখ্যা লিখুন';const r=new Date(+a+n*$('dir').value*864e5);o.textContent=fmt(r)+', '+W[r.getUTCDay()];return}
+ if(!b)return;if(tab==0){if(a>b)return o.textContent='জন্ম তারিখ পরে হয়ে গেছে';let y=b.getUTCFullYear()-a.getUTCFullYear(),next=addM(a,y*12);if(next<b)next=addM(a,++y*12);
+  o.textContent=span(a,b);o.append(Object.assign(document.createElement('small'),{textContent:'মোট '+bn(days(a,b))+' দিন · জন্মবার '+W[a.getUTCDay()]+' · পরের জন্মদিন '+bn(days(b,next))+' দিন পরে'}));return}
+ const [x,y]=a<=b?[a,b]:[b,a];o.textContent=bn(days(x,y))+' দিন';o.append(Object.assign(document.createElement('small'),{textContent:span(x,y)}))}
+const cols=[...document.querySelectorAll('.col')];let target;
+const at=i=>Math.round(cols[i].scrollTop/40);
+function fill(c,list){c.replaceChildren(...list.map((t,i)=>{const e=document.createElement('div');e.textContent=t;e.onclick=()=>c.scrollTo({top:i*40,behavior:'smooth'});return e}))}
+fill(cols[0],Array.from({length:31},(_,i)=>bn(i+1)));fill(cols[1],M);fill(cols[2],Array.from({length:201},(_,i)=>bn(1900+i)));
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{target=$(b.dataset.p);const d=parse(target.value)||today;$('pick').hidden=false;[d.getUTCDate()-1,d.getUTCMonth(),d.getUTCFullYear()-1900].forEach((v,i)=>cols[i].scrollTop=v*40)});
+$('ok').onclick=()=>{const y=1900+at(2),m=at(1);target.value=short(make(y,m,Math.min(at(0)+1,dim(y,m))));$('pick').hidden=true;calc()};
+$('no').onclick=()=>$('pick').hidden=true;
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>show(+b.dataset.t));
+['a','b','n','dir'].forEach(i=>$(i).oninput=calc);
+$('b').value=short(today);show(0);
+</script>
+<script>
+(()=>{const b=document.getElementById('install');let ev;
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)b.hidden=true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e});
+addEventListener('appinstalled',()=>b.hidden=true);
+b.onclick=()=>{if(ev){ev.prompt();ev=null}else alert('ব্রাউজারের মেনু (⋮ বা শেয়ার) থেকে "Add to Home screen" বা "Install app" চাপুন')};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')})();
+</script></body></html>
