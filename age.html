@@ -16,7 +16,7 @@ button,input,select{font:inherit;color:inherit;background:var(--card);border:1px
 .col{flex:1;height:200px;overflow-y:scroll;scroll-snap-type:y mandatory;padding:80px 0;scrollbar-width:none;text-align:center}.col div{height:40px;line-height:40px;scroll-snap-align:center}
 </style><link rel="manifest" href="age.webmanifest"><link rel="icon" href="age-192.png"><link rel="apple-touch-icon" href="age-192.png"></head><body>
 <header><h1>🎂 বয়স ও তারিখ</h1></header>
-<button class="main" id="install" style="margin:0 0 10px">📲 ইনস্টল করুন</button>
+<a class="tile" href="./" style="display:block;margin:0 0 10px;padding:10px">🏠 মূল এপসে ফিরে যান</a>
 <div class="bar"><button data-t="0">বয়স</button><button data-t="1">দুই তারিখ</button><button data-t="2">দিন যোগ/বিয়োগ</button></div>
 <div id="fa"><small id="la"></small><div class="bar"><input id="a" placeholder="দিন/মাস/বছর" inputmode="numeric"><button data-p="a" style="flex:0 0 60px">📅</button></div></div>
 <div id="fb"><small id="lb"></small><div class="bar"><input id="b" placeholder="দিন/মাস/বছর" inputmode="numeric"><button data-p="b" style="flex:0 0 60px">📅</button></div></div>
@@ -56,11 +56,4 @@ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>show(+b.dataset.t
 $('b').value=short(today);['a','b'].forEach(i=>$(i).oninput=e=>{const d=en(e.target.value).replace(/\D/g,'').slice(0,8);e.target.value=[d.slice(0,2),d.slice(2,4),d.slice(4)].filter(Boolean).join('/');calc()});
 show(0);
 </script>
-<script>
-(()=>{const b=document.getElementById('install');let ev;
-if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)b.hidden=true;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e});
-addEventListener('appinstalled',()=>b.hidden=true);
-b.onclick=()=>{if(ev){ev.prompt();ev=null}else alert('ব্রাউজারের মেনু (⋮ বা শেয়ার) থেকে "Add to Home screen" বা "Install app" চাপুন')};
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')})();
-</script></body></html>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>

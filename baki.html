@@ -10,7 +10,7 @@ button,input,select{font:inherit;color:inherit;background:var(--card);border:1px
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0;display:flex;gap:8px;align-items:center}.card span{flex:1}small{display:block;color:var(--mute)}
 #add input:first-child{width:100%}.card input[type=checkbox]{width:22px;height:22px}.card .price{width:92px}#total{font-size:22px;font-weight:600;text-align:right}[hidden]{display:none!important}</style><link rel="manifest" href="baki.webmanifest"><link rel="icon" href="baki-192.png"><link rel="apple-touch-icon" href="baki-192.png"></head><body>
 <header><h1>📒 বাকি খাতা</h1><div id="total"></div></header>
-<button class="main" id="install" style="margin:0 0 10px">📲 ইনস্টল করুন</button>
+<a class="tile" href="./" style="display:block;margin:0 0 10px;padding:10px">🏠 মূল এপসে ফিরে যান</a>
 <div class="bar"><input id="name" list="names" placeholder="গ্রাহকের নাম"><datalist id="names"></datalist><input id="phone" inputmode="tel" placeholder="মোবাইল"></div>
 <div class="bar"><input id="amt" inputmode="decimal" placeholder="টাকা"><input id="note" placeholder="বিবরণ"></div>
 <div class="bar"><button id="give" class="main">বাকি দিলাম</button><button id="take" class="main" style="background:#0b7a5a">জমা পেলাম</button></div>
@@ -52,11 +52,4 @@ function entry(type){const name=$('name').value.trim(),amt=num($('amt').value);i
 $('give').onclick=()=>entry('বাকি');$('take').onclick=()=>entry('জমা');$('find').oninput=draw;$('sync').onclick=()=>sync(true);
 draw();sync();
 </script>
-<script>
-(()=>{const b=document.getElementById('install');let ev;
-if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)b.hidden=true;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e});
-addEventListener('appinstalled',()=>b.hidden=true);
-b.onclick=()=>{if(ev){ev.prompt();ev=null}else alert('ব্রাউজারের মেনু (⋮ বা শেয়ার) থেকে "Add to Home screen" বা "Install app" চাপুন')};
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')})();
-</script></body></html>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>
