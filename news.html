@@ -29,9 +29,12 @@ function draw(){const n=get('news_'+cat);$('pic').textContent=pics?'ছবি �
  $('list').replaceChildren(...(n?n.items:[]).filter(x=>/^https?:/.test(x.u)).map(x=>{const a=document.createElement('a'),s=document.createElement('span'),m=document.createElement('small');
   a.className='card';a.href=x.u;a.target='_blank';a.rel='noopener';s.textContent=x.t;m.textContent=x.s;s.append(m);a.append(s);
   if(pics&&/^https:/.test(x.img)){const i=new Image();i.loading='lazy';i.alt='';i.src=x.img;i.onerror=()=>i.remove();a.append(i)}return a}))}
+function ask(u){return new Promise((ok,no)=>{const s=document.createElement('script'),cb='cb'+Date.now();
+ const end=()=>{clearTimeout(t);delete window[cb];s.remove()},fail=()=>{end();no('স্ক্রিপ্ট থেকে সাড়া আসেনি')},t=setTimeout(fail,30000);
+ window[cb]=d=>{end();ok(d)};s.onerror=fail;s.src=u+'&callback='+cb;document.body.append(s)})}
 async function load(force){draw();const c=cat,n=get('news_'+c);if(!force&&n&&Date.now()-n.at<9e5)return;
  let url=API||get('newsApi','');if(!url){url=prompt('খবরের Apps Script-এর /exec লিংক');if(!url)return;put('newsApi',url)}
- try{const r=await(await fetch(url+'?c='+c)).json();if(!r.items.length)throw 'খবর পাওয়া যায়নি';put('news_'+c,{at:Date.now(),items:r.items});if(c==cat)draw()}catch(e){$('when').textContent='নতুন খবর আনা যায়নি: '+e}}
+ try{const r=await ask(url+'?c='+c);if(!r.items.length)throw 'খবর পাওয়া যায়নি';put('news_'+c,{at:Date.now(),items:r.items});if(c==cat)draw()}catch(e){$('when').textContent='নতুন খবর আনা যায়নি: '+e}}
 $('tabs').replaceChildren(...Object.entries(C).map(([k,v])=>{const b=document.createElement('button');b.textContent=v;b.dataset.c=k;b.onclick=()=>{cat=k;load()};return b}));
 $('re').onclick=()=>load(true);$('pic').onclick=()=>{pics=!pics;put('newsPics',pics);draw()};
 load();
